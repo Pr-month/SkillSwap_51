@@ -1,3 +1,4 @@
+import { userGender, userRole } from 'src/common/enums/users.enums';
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
@@ -27,7 +28,7 @@ export class User {
     @Column()
     city:string
 
-    @Column()
+    @Column({type: 'enum', enum: userGender, default: userGender.NOT_SPECIFIED})
     gender: string
 
     @Column()
@@ -42,7 +43,7 @@ export class User {
     @Column()
     favoriteSkills: Skills[] //Настроить связь через skills 
 
-    @Column({type: 'enum', enum: ['USER', 'ADMIN'], default: 'USER'})
+    @Column({type: 'enum', enum: userRole, default: userRole.USER})
     role:string;
 
     @Column({ nullable: true })
