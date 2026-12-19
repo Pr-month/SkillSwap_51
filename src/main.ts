@@ -1,10 +1,10 @@
 import { NestFactory } from '@nestjs/core';
-import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
+import { appConfig, TAppConfig } from './config/app.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService);
-  await app.listen(configService.get<number>('app.port', 3000));
+  const config = app.get<TAppConfig>(appConfig.KEY);
+  await app.listen(config.port);
 }
 void bootstrap();
