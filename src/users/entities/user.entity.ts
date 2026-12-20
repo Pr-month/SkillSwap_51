@@ -3,49 +3,49 @@ import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
 export class User {
-    @PrimaryGeneratedColumn()
-    id: number
+  @PrimaryGeneratedColumn()
+  id: number;
 
-    @Column()
-    name:string
-    
-    @Column({unique:true})
-    email: string
+  @Column()
+  name: string;
 
-    @Column({
+  @Column({ unique: true })
+  email: string;
+
+  @Column({
     type: 'varchar',
     length: 255,
-    select: false,        
-    })
-    password: string
+    select: false,
+  })
+  password: string;
 
-    @Column()
-    about: string
+  @Column()
+  about: string;
 
-    @Column({ type: 'date'})
-    birthdate: Date
+  @Column({ type: 'date' })
+  birthdate: Date;
 
-    @Column()
-    city:string
+  @Column()
+  city: string;
 
-    @Column({type: 'enum', enum: userGender, default: userGender.NOT_SPECIFIED})
-    gender: string
+  @Column({ type: 'enum', enum: userGender, default: userGender.NOT_SPECIFIED })
+  gender: string;
 
-    @Column()
-    avater:string
+  @Column()
+  avater: string;
 
-    @Column()
-    skills: Skills[] //Настроить связь entity skills
+  @Column()
+  skills: Skills[]; //Настроить связь entity skills
 
-    @Column()
-    wantToLearn: WantToLearn[] //Настроить связь entity wanttolearn
+  @Column()
+  wantToLearn: WantToLearn[]; //Настроить связь entity wanttolearn
 
-    @Column()
-    favoriteSkills: Skills[] //Настроить связь через skills 
+  @Column()
+  favoriteSkills: Skills[]; //Настроить связь через skills
 
-    @Column({type: 'enum', enum: userRole, default: userRole.USER})
-    role:string;
+  @Column({ type: 'enum', enum: userRole, default: userRole.USER })
+  role: string;
 
-    @Column({ nullable: true })
-    refreshToken: string
+  @Column({ nullable: true })
+  refreshToken: string;
 }
