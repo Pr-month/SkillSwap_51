@@ -32,6 +32,11 @@ export class UsersService {
     await this.usersRepository.update(userId, { refreshToken });
   }
 
+  // Поиск пользователя по id
+  async findOneById(id: number): Promise<User | null> {
+    return this.usersRepository.findOne({ where: { id } });
+  }
+
   // findOne(id: number) {
   //   return `This action returns a #${id} user`;
   // }
