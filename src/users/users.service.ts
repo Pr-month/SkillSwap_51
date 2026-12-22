@@ -18,6 +18,23 @@ export class UsersService {
     return this.usersRepository.find();
   }
 
+  // Поиск по email с паролем
+  async findByEmailWithPassword(email: string): Promise<User | null> {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password') // обязательно, т.к. select: false
+      .where('user.email = :email', { email })
+      .getOne();
+  }
+
+  // Сохранение refresh-токена
+  async updateRefreshToken(
+    userId: number,
+    refreshToken: string | null,
+  ): Promise<void> {
+    await this.usersRepository.update(userId, { refreshToken });
+  }
+
   async register(registerDto: RegisterUserDto) {
     const existingUser = await this.usersRepository.findOne({
       where: { email: registerDto.email },

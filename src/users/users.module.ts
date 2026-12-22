@@ -13,5 +13,6 @@ import { appConfig } from 'src/config/app.config';
   ],
   controllers: [UsersController],
   providers: [UsersService],
+  exports: [UsersService],
 })
 export class UsersModule {}

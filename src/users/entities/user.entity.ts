@@ -46,6 +46,6 @@ export class User {
   @Column({ type: 'enum', enum: userRole, default: userRole.USER })
   role: string;
 
-  @Column({ nullable: true })
-  refreshToken: string;
+  @Column({ type: 'varchar', nullable: true })
+  refreshToken: string | null;
 }

@@ -1,9 +1,50 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import { UsersService } from '../users/users.service';
+import { LoginDto } from './dto/login.dto';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
 
 @Injectable()
 export class AuthService {
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async login(loginDto: LoginDto) {
+    const { email, password } = loginDto;
+
+    // Найти пользователя по email с паролем
+    const user = await this.usersService.findByEmailWithPassword(email);
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Сравнить пароль с хешем из БД
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+
+    // Сгенерировать access-токен
+    const payload = { sub: user.id, email: user.email, role: user.role };
+    const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
+
+    // 4. Сгенерировать refresh-токен и сохранить в БД
+    const refreshToken = this.jwtService.sign(
+      { sub: user.id },
+      {
+        expiresIn: '7d',
+        secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
+      },
+    );
+    await this.usersService.updateRefreshToken(user.id, refreshToken);
+
+    return { accessToken, refreshToken };
+  }
+  
   create(createAuthDto: CreateAuthDto) {
     return 'This action adds a new auth';
   }
