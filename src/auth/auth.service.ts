@@ -30,7 +30,7 @@ export class AuthService {
 
     // Сгенерировать access-токен
     const payload = { sub: user.id, email: user.email, role: user.role };
-    const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
+    const accessToken = this.jwtService.sign(payload);
 
     // 4. Сгенерировать refresh-токен и сохранить в БД
     const refreshToken = this.jwtService.sign(
@@ -69,7 +69,7 @@ export class AuthService {
 
     // Выдать новую пару токенов
     const newPayload = { sub: user.id, email: user.email, role: user.role };
-    const accessToken = this.jwtService.sign(newPayload, { expiresIn: '15m' });
+    const accessToken = this.jwtService.sign(newPayload);
 
     const newRefreshToken = this.jwtService.sign(
       { sub: user.id },

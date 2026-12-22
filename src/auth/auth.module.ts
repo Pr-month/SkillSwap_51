@@ -3,13 +3,17 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { UsersModule } from '../users/users.module';
+import { jwtConfig, type TJwtConfig } from '../config/jwt.config';
 
 @Module({
   imports: [
     UsersModule,
-    JwtModule.register({
-      secret: process.env.JWT_ACCESS_SECRET || 'access-secret',
-      signOptions: { expiresIn: '15m' },
+    JwtModule.registerAsync({
+      inject: [jwtConfig.KEY],
+      useFactory: (config: TJwtConfig) => ({
+        secret: config.accessSecret,
+        signOptions: { expiresIn: config.accessExpiresIn },
+      }),
     }),
   ],
   controllers: [AuthController],
