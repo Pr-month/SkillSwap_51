@@ -32,7 +32,7 @@ export class User {
     gender: string
 
     @Column()
-    avater:string
+    avatar:string
 
     @Column()
     skills: Skills[] //Настроить связь entity skills
