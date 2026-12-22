@@ -1,16 +1,23 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
-import { CreateAuthDto } from './dto/create-auth.dto';
 import { UpdateAuthDto } from './dto/update-auth.dto';
+import { RegisterUserDto } from './dto/register-user.dto';
+import { ConfigType } from '@nestjs/config';
+import { appConfig } from 'src/config/app.config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from 'src/users/entities/user.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    @Inject(appConfig.KEY) private config: ConfigType<typeof appConfig>,
+    @InjectRepository(User) private usersRepository: Repository<User>
   ) {}
 
   async login(loginDto: LoginDto) {
@@ -104,4 +111,23 @@ export class AuthService {
   remove(id: number) {
     return `This action removes a #${id} auth`;
   }
+
+  async register(registerDto: RegisterUserDto) {
+    try {
+
+    const hashedPassword = await bcrypt.hash(
+      registerDto.password,
+      this.config.hashSalt,
+    );
+    const user = this.usersRepository.create({
+      ...registerDto,
+      password: hashedPassword,
+    });
+
+    await this.usersRepository.save(user);
+  } catch(err) {
+    if(err.code == '23505') {
+      throw new ConflictException('Пользователь уже зарегестрирован')
+    }
+  }}  
 }
