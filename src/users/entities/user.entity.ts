@@ -1,5 +1,6 @@
 import { userGender, userRole } from 'src/common/enums/users.enums';
 import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Exclude } from 'class-transformer';
 
 @Entity()
 export class User {
@@ -12,6 +13,7 @@ export class User {
     @Column({unique:true})
     email: string
 
+    @Exclude()
     @Column({
     type: 'varchar',
     length: 255,
@@ -46,6 +48,7 @@ export class User {
     @Column({type: 'enum', enum: userRole, default: userRole.USER})
     role:string;
 
+    @Exclude()
     @Column({ nullable: true })
     refreshToken: string | null;
 }
