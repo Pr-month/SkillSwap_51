@@ -1,32 +1,41 @@
-import { Injectable } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
+import { RegisterUserDto } from './dto/register-user.dto';
+import { appConfig } from 'src/config/app.config';
+import { ConfigType } from '@nestjs/config';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private usersRepository: Repository<User>,
+    @Inject(appConfig.KEY) private config: ConfigType<typeof appConfig>,
   ) {}
-  create(createUserDto: CreateUserDto) {
-    return 'This action adds a new user';
-  }
 
   findAll(): Promise<User[]> {
     return this.usersRepository.find();
   }
 
-  // findOne(id: number) {
-  //   return `This action returns a #${id} user`;
-  // }
+  async register(registerDto: RegisterUserDto) {
+    const existingUser = await this.usersRepository.findOne({
+      where: { email: registerDto.email },
+    });
 
-  // update(id: number, updateUserDto: UpdateUserDto) {
-  //   return `This action updates a #${id} user`;
-  // }
+    if (existingUser) {
+      throw new ConflictException('Данный пользователь уже зарегестрирован');
+    }
 
-  // remove(id: number) {
-  //   return `This action removes a #${id} user`;
-  // }
+    const hashedPassword = await bcrypt.hash(
+      registerDto.password,
+      this.config.hashSalt,
+    );
+    const user = this.usersRepository.create({
+      ...registerDto,
+      password: hashedPassword,
+    });
+
+    await this.usersRepository.save(user);
+  }
 }
