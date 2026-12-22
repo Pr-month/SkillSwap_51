@@ -44,6 +44,46 @@ export class AuthService {
 
     return { accessToken, refreshToken };
   }
+
+  async refresh(refreshToken: string) {
+    // Проверить подпись и срок refresh-токена
+    let payload: { sub: number };
+    try {
+      payload = await this.jwtService.verifyAsync(refreshToken, {
+        secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    // Найти пользователя
+    const user = await this.usersService.findOneById(payload.sub);
+    if (!user || !user.refreshToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    // Сверить токен с сохранённым в БД
+    if (user.refreshToken !== refreshToken) {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    // Выдать новую пару токенов
+    const newPayload = { sub: user.id, email: user.email, role: user.role };
+    const accessToken = this.jwtService.sign(newPayload, { expiresIn: '15m' });
+
+    const newRefreshToken = this.jwtService.sign(
+      { sub: user.id },
+      {
+        expiresIn: '7d',
+        secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
+      },
+    );
+
+    // Сохранить новый refresh-токен в БД (ротация)
+    await this.usersService.updateRefreshToken(user.id, newRefreshToken);
+
+    return { accessToken, refreshToken: newRefreshToken };
+  }
   
   create(createAuthDto: CreateAuthDto) {
     return 'This action adds a new auth';
