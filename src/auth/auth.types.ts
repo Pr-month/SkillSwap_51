@@ -1,8 +1,10 @@
 import type { Request } from 'express';
+import { userRole } from 'src/common/enums/users.enums';
 
 export interface JwtPayload {
-  id: number;
-  role: string;
+  sub: number;
+  role: userRole;
+  email: string;
 }
 
 export interface AuthRequest extends Request {
