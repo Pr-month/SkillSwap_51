@@ -8,6 +8,8 @@ import { ConfigModule } from '@nestjs/config';
 import { dbConfig } from './config/db.config';
 import { jwtConfig } from './config/jwt.config';
 import { appConfig } from './config/app.config';
+import { SkillsModule } from './skills/skills.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { appConfig } from './config/app.config';
     TypeOrmModule.forRootAsync(dbConfig.asProvider()),
     UsersModule,
     AuthModule,
+    SkillsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
