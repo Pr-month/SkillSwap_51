@@ -23,6 +23,7 @@ export class RegisterUserDto {
   @IsNotEmpty()
   @IsString()
   @MinLength(8)
+  @Matches(/\S/)
   password!: string;
 
   @IsString()
@@ -44,7 +45,7 @@ export class RegisterUserDto {
   @IsOptional()
   @IsString()
   @Matches(/\S/)
-  avater?: string;
+  avatar?: string;
 
   @IsInt()
   @IsPositive()
