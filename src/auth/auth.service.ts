@@ -10,6 +10,7 @@ import { appConfig } from 'src/config/app.config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { Repository } from 'typeorm';
+import type { JwtPayload } from './auth.types';
 
 @Injectable()
 export class AuthService {
@@ -41,7 +42,7 @@ export class AuthService {
 
     // 4. Сгенерировать refresh-токен и сохранить в БД
     const refreshToken = this.jwtService.sign(
-      { sub: user.id },
+      { sub: user.id, role: user.role, email: user.email },
       {
         expiresIn: '7d',
         secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
@@ -54,7 +55,7 @@ export class AuthService {
 
   async refresh(refreshToken: string) {
     // Проверить подпись и срок refresh-токена
-    let payload: { sub: number };
+    let payload: JwtPayload;
     try {
       payload = await this.jwtService.verifyAsync(refreshToken, {
         secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
@@ -79,7 +80,7 @@ export class AuthService {
     const accessToken = this.jwtService.sign(newPayload);
 
     const newRefreshToken = this.jwtService.sign(
-      { sub: user.id },
+      { sub: user.id, role: user.role, email: user.email },
       {
         expiresIn: '7d',
         secret: process.env.JWT_REFRESH_SECRET || 'refresh-secret',
