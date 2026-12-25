@@ -27,6 +27,7 @@
     "@nestjs/mapped-types": "*",
     "@nestjs/platform-express": "^11.2.15",
     "@nestjs/typeorm": "^12.0.3",
+    "class-transformer": "^0.5.1",
     "cookie-parser": "^1.4.7",
     "multer": "^2.5.0",
     "mysql2": "^3.26.6",

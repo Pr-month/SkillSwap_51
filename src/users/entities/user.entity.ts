@@ -1,17 +1,18 @@
 import { userGender, userRole } from 'src/common/enums/users.enums';
-import { Entity, Column, PrimaryGeneratedColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
 import { Exclude } from 'class-transformer';
+import { Skill } from '../../skills/entities/skill.entity';
 
 @Entity()
 export class User {
     @PrimaryGeneratedColumn()
-    id: number
+    id: number;
 
     @Column()
-    name:string
+    name: string;
     
-    @Column({unique:true})
-    email: string
+    @Column({ unique: true })
+    email: string;
 
     @Exclude()
     @Column({
@@ -19,34 +20,35 @@ export class User {
     length: 255,
     select: false,        
     })
-    password: string
+    password: string;
 
     @Column()
-    about: string
+    about: string;
 
-    @Column({ type: 'date'})
-    birthdate: Date
-
-    @Column()
-    city:string
-
-    @Column({type: 'enum', enum: userGender, default: userGender.NOT_SPECIFIED})
-    gender: string
+    @Column({ type: 'date' })
+    birthdate: Date;
 
     @Column()
-    avatar:string
+    city: string;
+
+    @Column({ type: 'enum', enum: userGender, default: userGender.NOT_SPECIFIED })
+    gender: string;
 
     @Column()
-    skills: Skills[] //Настроить связь entity skills
+    avatar: string;
+
+    @OneToMany(() => Skill, (skill) => skill.owner)
+    skills: Skills[];
 
     @Column()
-    wantToLearn: WantToLearn[] //Настроить связь entity wanttolearn
+    wantToLearn: WantToLearn[]; //Настроить связь entity wanttolearn
 
-    @Column()
-    favoriteSkills: Skills[] //Настроить связь через skills 
+    @ManyToMany(() => Skill)
+    @JoinTable()
+    favoriteSkills: Skills[];
 
-    @Column({type: 'enum', enum: userRole, default: userRole.USER})
-    role:string;
+    @Column({ type: 'enum', enum: userRole, default: userRole.USER })
+    role: string;
 
     @Exclude()
     @Column({ nullable: true })
