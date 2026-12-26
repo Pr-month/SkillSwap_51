@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Skill } from './entities/skill.entity';
 import { SkillDto } from './dto/skill.dto';
+import { SkillsQueryDto } from './dto/skills-query.dto';
 
 @Injectable()
 export class SkillsService {
@@ -11,6 +12,7 @@ export class SkillsService {
     private readonly skillsRepository: Repository<Skill>,
   ) {}
 
+  // Создание навыка
   async create(ownerId: number, createSkillDto: SkillDto): Promise<Skill> {
     const skill = this.skillsRepository.create({
       ...createSkillDto,
@@ -18,5 +20,48 @@ export class SkillsService {
     });
 
     return this.skillsRepository.save(skill);
+  }
+
+  // Получение списка навыков с пагинацией, поиском и фильтром по категории
+  async findAll(query: SkillsQueryDto) {
+    const { page, limit, search, category } = query;
+
+    // Начинаем строить запрос к таблице skills
+    const qb = this.skillsRepository
+      .createQueryBuilder('skill')
+      // Присоединяем категорию навыка и её родителя - по ним тоже ищем
+      .leftJoinAndSelect('skill.category', 'category')
+      .leftJoinAndSelect('category.parent', 'parent')
+      // Присоединяем владельца, чтобы вернуть его в ответе
+      .leftJoinAndSelect('skill.owner', 'owner');
+
+    // Если передан search - ищем по названию навыка, имени категории и имени родительской категории (регистр не важен)
+    if (search) {
+      qb.where(
+        '(LOWER(skill.title) LIKE LOWER(:search) OR LOWER(category.name) LIKE LOWER(:search) OR LOWER(parent.name) LIKE LOWER(:search))',
+        { search: `%${search}%` },
+      );
+    }
+
+    // Если передана категория - оставляем только навыки этой категории
+    if (category) {
+      qb.andWhere('skill.categoryId = :category', { category });
+    }
+
+    // Пагинация - пропускаем (page - 1) * limit записей и берём limit
+    qb.skip((page - 1) * limit).take(limit);
+
+    // Выполняем запрос - получаем навыки и общее количество подходящих записей
+    const [data, total] = await qb.getManyAndCount();
+
+    // Считаем, сколько всего страниц
+    const totalPages = Math.ceil(total / limit);
+
+    // Если запрошенная страница больше общего числа страниц - 404; общее число страниц > 0 - чтобы пустой список не давал 404 на первой странице
+    if (page > totalPages && totalPages > 0) {
+      throw new NotFoundException('Page not found');
+    }
+
+    return { data, page, totalPages };
   }
 }

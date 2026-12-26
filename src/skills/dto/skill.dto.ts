@@ -17,5 +17,5 @@ export class SkillDto {
 
   @IsString()
   @IsNotEmpty()
-  categoryId: string;
+  categoryId: number;
 }

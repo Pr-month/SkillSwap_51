@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity('skills')
 export class Skill {
@@ -23,10 +24,10 @@ export class Skill {
   @Column()
   ownerId: number;
 
-  @ManyToOne(() => Category)
+  @ManyToOne(() => Category, { onDelete: 'RESTRICT' })// нельзя удалить категорию, если есть навыки
   @JoinColumn({ name: 'categoryId' })
   category: Category;
 
   @Column()
-  categoryId: string;
+  categoryId: number;
 }
