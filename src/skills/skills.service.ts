@@ -1,9 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Skill } from './entities/skill.entity';
-import { SkillDto } from './dto/skill.dto';
-import { SkillsQueryDto } from './dto/skills-query.dto';
+import { CreateSkillDto, UpdateSkillDto, SkillsQueryDto } from './dto/skill.dto';
 
 @Injectable()
 export class SkillsService {
@@ -13,7 +12,7 @@ export class SkillsService {
   ) {}
 
   // Создание навыка
-  async create(ownerId: number, createSkillDto: SkillDto): Promise<Skill> {
+  async create(ownerId: number, createSkillDto: CreateSkillDto): Promise<Skill> {
     const skill = this.skillsRepository.create({
       ...createSkillDto,
       ownerId, // владелец из токена, а не из body
@@ -63,5 +62,26 @@ export class SkillsService {
     }
 
     return { data, page, totalPages };
+  }
+
+  // Обновление навыка
+  async update(id: number, ownerId: number, updateSkillDto: UpdateSkillDto): Promise<Skill> {
+    // Находим навык по id
+    const skill = await this.skillsRepository.findOne({ where: { id } });
+
+    // Нет навыка - 404
+    if (!skill) {
+      throw new NotFoundException('Skill not found');
+    }
+
+    // Навык принадлежит другому пользователю - 403
+    if (skill.ownerId !== ownerId) {
+      throw new ForbiddenException('You can only update your own skills');
+    }
+
+    // Применяем только переданные поля
+    Object.assign(skill, updateSkillDto);
+
+    return this.skillsRepository.save(skill);
   }
 }

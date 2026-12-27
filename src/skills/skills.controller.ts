@@ -1,8 +1,7 @@
-import { Controller, Post, Get, Body, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Body, Query, Param, Req, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { Request } from 'express';
 import { SkillsService } from './skills.service';
-import { SkillDto } from './dto/skill.dto';
-import { SkillsQueryDto } from './dto/skills-query.dto';
+import { CreateSkillDto, UpdateSkillDto, SkillsQueryDto } from './dto/skill.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('skills')
@@ -16,8 +15,15 @@ export class SkillsController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
-  create(@Req() req: Request, @Body() createSkillDto: SkillDto) {
+  create(@Req() req: Request, @Body() createSkillDto: CreateSkillDto) {
     const ownerId = req['user'].sub; // id из access-токена
     return this.skillsService.create(ownerId, createSkillDto);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  update(@Param('id', ParseIntPipe) id: number, @Req() req: Request, @Body() updateSkillDto: UpdateSkillDto) {
+    const ownerId = req['user'].sub;
+    return this.skillsService.update(id, ownerId, updateSkillDto);
   }
 }
