@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Patch, Body, Query, Param, Req, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Body, Query, Param, Req, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { Request } from 'express';
 import { SkillsService } from './skills.service';
 import { CreateSkillDto, UpdateSkillDto, SkillsQueryDto } from './dto/skill.dto';
@@ -25,5 +25,12 @@ export class SkillsController {
   update(@Param('id', ParseIntPipe) id: number, @Req() req: Request, @Body() updateSkillDto: UpdateSkillDto) {
     const ownerId = req['user'].sub;
     return this.skillsService.update(id, ownerId, updateSkillDto);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard)
+  remove(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    const ownerId = req['user'].sub;
+    return this.skillsService.remove(id, ownerId);
   }
 }

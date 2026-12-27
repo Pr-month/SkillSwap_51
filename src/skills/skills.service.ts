@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { unlink } from 'fs/promises';
+import { join } from 'path';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Skill } from './entities/skill.entity';
@@ -83,5 +85,33 @@ export class SkillsService {
     Object.assign(skill, updateSkillDto);
 
     return this.skillsRepository.save(skill);
+  }
+
+  // Удаление навыка
+  async remove(id: number, ownerId: number): Promise<{ message: string }> {
+    // Находим навык по id
+    const skill = await this.skillsRepository.findOne({ where: { id } });
+
+    // Нет навыка - 404
+    if (!skill) {
+      throw new NotFoundException('Skill not found');
+    }
+
+    // Навык принадлежит другому пользователю - 403
+    if (skill.ownerId !== ownerId) {
+      throw new ForbiddenException('You can only delete your own skills');
+    }
+
+    // Удаляем изображение из public/uploads
+    const filename = skill.image.split('/').pop();
+    if (filename) {
+      const filePath = join(process.cwd(), 'public', 'uploads', filename);
+      await unlink(filePath).catch(() => {}); // если файла уже нет - игнорируем, чтобы не блокировать удаление навыка
+    }
+
+    // Удаляем навык из БД
+    await this.skillsRepository.remove(skill);
+
+    return { message: 'Skill deleted' };
   }
 }

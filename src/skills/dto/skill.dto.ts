@@ -16,6 +16,7 @@ export class CreateSkillDto {
   description!: string;
 
   @IsString()
+  @IsNotEmpty()
   image!: string;
 
   @IsInt()
