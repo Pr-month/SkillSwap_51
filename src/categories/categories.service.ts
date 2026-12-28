@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { IsNull } from 'typeorm';
 import { Category } from './entities/category.entity';
 import { CreateCategoryDto } from './dto/category.dto';
 
@@ -28,5 +29,13 @@ export class CategoriesService {
     });
 
     return this.categoriesRepository.save(category);
+  }
+
+  async findAll(): Promise<Category[]> {
+    return this.categoriesRepository.find({
+      where: { parentId: IsNull() }, // берём только основные категории
+      relations: { children: true }, // подгружаем их подкатегории в поле children
+      order: { id: 'ASC' },
+    });
   }
 }

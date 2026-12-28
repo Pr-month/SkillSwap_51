@@ -3,19 +3,19 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany, JoinColum
 @Entity('categories')
 export class Category {
   @PrimaryGeneratedColumn()
-  id: number;
+  id!: number;
 
   @Column()
-  name: string;
+  name!: string;
 
   // Родительская категория - для подкатегорий
   @ManyToOne(() => Category, (category) => category.children, { nullable: true })
   @JoinColumn({ name: 'parentId' })
-  parent: Category | null;
+  parent!: Category | null;
 
   @Column({ nullable: true })
-  parentId: number | null;
+  parentId!: number | null;
 
   @OneToMany(() => Category, (category) => category.parent)
-  children: Category[];
+  children!: Category[];
 }
